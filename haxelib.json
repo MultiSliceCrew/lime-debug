@@ -1,0 +1,12 @@
+{
+	"name": "lime-debug",
+	"url": "https://github.com/MultiSliceCrew/lime-debug",
+	"license": "MIT",
+	"tags": ["lime", "openfl", "flixel", "debug", "profiler", "logging", "mobile"],
+	"description": "Debug tools for Lime games: logs, watches, a profiler with Chrome trace export, assertions, dumps and an HTTP debug server to inspect a running game from another device.",
+	"version": "1.0.0",
+	"releasenote": "First release.",
+	"classPath": "source",
+	"contributors": ["Brenninho123"],
+	"dependencies": {}
+}
