@@ -241,7 +241,7 @@ class Debug
 		command("profile", _ -> Profiler.report(), "Profiler report");
 		command("watches", _ -> Watch.text(), "Watched values");
 		command("system", _ -> SystemInfo.text(), "Device and memory info");
-		command("log", args -> DebugLog.text(DebugLog.last(args.length > 0 ? Std.parseInt(args[0]) : 30)), "Last log lines");
+		command("log", args -> DebugLog.text(DebugLog.last(args.length > 0 ? parseNumber(args[0], 30) : 30)), "Last log lines");
 		command("level", args ->
 		{
 			if (args.length > 0) DebugLog.minLevel = LogLevel.fromString(args[0]);
@@ -268,6 +268,12 @@ class Debug
 			return 'gc memory ${Math.round(cpp.vm.Gc.memInfo64(cpp.vm.Gc.MEM_INFO_USAGE) / 1048576)}MB';
 		}, "Run a major collection, gc compact also compacts");
 		#end
+	}
+
+	static function parseNumber(text:String, fallback:Int):Int
+	{
+		var value:Null<Int> = Std.parseInt(text);
+		return value == null ? fallback : value;
 	}
 
 	static function addBuiltInWatches():Void

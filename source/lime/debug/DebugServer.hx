@@ -212,15 +212,15 @@ class DebugServer
 		route("/", _ -> {status: 200, type: "text/html; charset=utf-8", body: index()});
 		json("/log", query ->
 		{
-			var since:Int = query.exists("since") ? Std.parseInt(query.get("since")) : 0;
+			var since:Int = number(query.get("since"), 0);
 			var level:Null<LogLevel> = query.exists("level") ? LogLevel.fromString(query.get("level")) : null;
-			var entries = query.exists("search") ? DebugLog.search(query.get("search")) : DebugLog.since(since == null ? 0 : since, level, query.get("category"));
+			var entries = query.exists("search") ? DebugLog.search(query.get("search")) : DebugLog.since(since, level, query.get("category"));
 			[for (entry in entries) {id: entry.id, time: entry.time, level: entry.level.toString(), category: entry.category, message: entry.message, source: entry.source}];
 		}, "Log entries, ?since=id&level=warn&category=name&search=text");
 		text("/log.txt", _ -> DebugLog.text(), "The whole log as text");
 		json("/watch", _ -> Watch.snapshot(), "Watched values with history");
 		text("/watch.txt", _ -> Watch.text(), "Watched values as text");
-		json("/profile", query -> Profiler.data(query.exists("limit") ? Std.parseInt(query.get("limit")) : 50), "Profiler scopes");
+		json("/profile", query -> Profiler.data(number(query.get("limit"), 50)), "Profiler scopes");
 		text("/profile.txt", _ -> Profiler.report(50), "Profiler report");
 		route("/trace", _ -> {status: 200, type: "application/json", body: Profiler.chromeTrace()}, "Chrome trace, open it in ui.perfetto.dev");
 		text("/trace/start", _ ->
@@ -288,6 +288,13 @@ class DebugServer
 			socket.close();
 		}
 		catch (e:Dynamic) {}
+	}
+
+	public static function number(text:Null<String>, fallback:Int):Int
+	{
+		if (text == null) return fallback;
+		var value:Null<Int> = Std.parseInt(text);
+		return value == null ? fallback : value;
 	}
 
 	static function error(status:Int, message:String):DebugResponse
